@@ -1,0 +1,69 @@
+<header
+  [class]="'fixed inset-x-0 top-0 z-40 text-paper transition-all duration-300 '
+    + (isSolid() ? 'bg-ink/95 backdrop-blur shadow-lg ' : 'bg-transparent ')
+    + (ui.headerVisible() ? 'opacity-100' : 'pointer-events-none opacity-0')"
+>
+  <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
+    <a routerLink="/" class="flex items-center gap-2">
+      <img src="bila kinaa logo.png" alt="بلا قناع" class="h-10" />
+    </a>
+
+    <nav class="hidden items-center gap-7 font-display text-sm font-medium md:flex">
+    @for (link of links; track link.path) {
+      <a
+        [routerLink]="link.path"
+        [fragment]="link.fragment"
+        routerLinkActive="text-paper"
+        #rla="routerLinkActive"
+        [routerLinkActiveOptions]="{ paths: link.path === '/' ? 'exact' : 'subset', queryParams: 'ignored', matrixParams: 'ignored', fragment: 'exact' }"
+        class="relative py-1 text-paper/70 transition-colors duration-300 hover:text-paper"
+      >
+        {{ link.label }}
+        <span
+          class="absolute inset-x-0 -bottom-1 h-0.5 rounded-full bg-signal transition-transform duration-300 origin-center"
+          [class.scale-x-100]="rla.isActive"
+          [class.scale-x-0]="!rla.isActive"
+        ></span>
+      </a>
+  } 
+</nav>
+    <div class="flex items-center gap-2">
+ <button
+  type="button"
+  (click)="chatWidget.toggle()"
+  class="group flex items-center gap-2 rounded-full border border-paper/25 px-3 py-2 text-xs font-medium text-paper transition-all duration-200 hover:border-signal hover:bg-signal hover:text-paper hover:shadow-md active:scale-95 sm:px-4 sm:py-2 sm:text-sm"
+>
+  تواصل معنا
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="transition-transform duration-300 group-hover:-translate-x-1.5">
+    <path d="M19 12H5" /><path d="M11 6l-6 6 6 6" />
+  </svg>
+</button>
+      <button
+        type="button"
+        (click)="menuOpen.set(true)"
+        class="grid h-10 w-10 place-items-center rounded-full border border-paper/25 md:hidden"
+        aria-label="فتح القائمة"
+      >
+        <div class="space-y-1.5">
+          <span class="block h-0.5 w-5 bg-paper"></span>
+          <span class="block h-0.5 w-5 bg-paper"></span>
+          <span class="block h-0.5 w-3 bg-paper"></span>
+        </div>
+      </button>
+    </div>
+  </div>
+</header>
+
+@if (menuOpen()) {
+  <div class="fixed inset-0 z-50 md:hidden">
+    <div class="absolute inset-0 bg-ink/70" (click)="menuOpen.set(false)"></div>
+    <nav class="absolute inset-y-0 right-0 flex w-72 flex-col bg-ink p-6 text-paper">
+      <button type="button" (click)="menuOpen.set(false)" class="mb-8 self-end">✕</button>
+      @for (link of links; track link.path) {
+        <a [routerLink]="link.path" (click)="menuOpen.set(false)" class="border-b border-paper/10 py-4 font-display">
+          {{ link.label }}
+        </a>
+      }
+    </nav>
+  </div>
+}

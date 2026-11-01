@@ -1,0 +1,231 @@
+<!-- ============ TOP: what needs attention ============ -->
+<section class="flex flex-wrap items-end justify-between gap-6">
+  <div class="min-w-0">
+    <p class="text-sm text-ink-400">{{ greeting }}</p>
+
+    <h1 class="mt-2 font-display text-3xl font-black leading-tight text-paper md:text-4xl">
+      @if (loading()) {
+        جارِ تحضير ملخص اليوم...
+      } @else if (pendingCount() === 0) {
+        لا توجد شكاوى بانتظار المراجعة
+      } @else if (pendingCount() === 1) {
+        لديك شكوى واحدة بانتظار المراجعة
+      } @else if (pendingCount() === 2) {
+        لديك شكويان بانتظار المراجعة
+      } @else {
+        لديك {{ pendingCount() }} {{ pendingCount() <= 10 ? 'شكاوى' : 'شكوى' }} بانتظار المراجعة
+      }
+    </h1>
+
+    @if (!loading() && recentComplaints().length > 0) {
+      <p class="mt-3 text-sm text-ink-400">آخر شكوى وصلت {{ ago(recentComplaints()[0].created_at) }}.</p>
+    }
+  </div>
+
+  <div class="flex items-center gap-3">
+    <button type="button" (click)="load()" [disabled]="loading()" class="border border-ink-700 px-4 py-2.5 text-sm font-bold text-ink-400 transition-colors hover:border-ink-600 hover:text-paper disabled:opacity-50">
+      تحديث
+    </button>
+    <a routerLink="/dashboard/complaints" class="bg-signal px-5 py-2.5 font-display text-sm font-bold text-white transition-colors hover:bg-signal-600 active:scale-[0.97]">
+      مراجعة الشكاوى
+    </a>
+  </div>
+</section>
+
+<!-- ============ Counts ============ -->
+<section class="mt-8 grid border border-ink-700 bg-ink-800/50 sm:grid-cols-3">
+  <div class="border-b border-ink-700 p-5 sm:border-b-0 sm:border-e">
+    <p class="text-xs font-bold text-ink-400">الفيديوات</p>
+    <p class="mt-2 font-display text-3xl font-black tabular-nums text-paper">{{ loading() ? '—' : (videoCount() | number) }}</p>
+    <p class="mt-2 truncate text-xs text-ink-400">
+      @if (latestVideoDate()) {
+        آخر فيديو نُشر {{ ago(latestVideoDate()) }}
+      } @else {
+        لا توجد فيديوات بعد
+      }
+    </p>
+  </div>
+
+  <div class="border-b border-ink-700 p-5 sm:border-b-0 sm:border-e">
+    <p class="text-xs font-bold text-ink-400">المقالات</p>
+    <p class="mt-2 font-display text-3xl font-black tabular-nums text-paper">{{ loading() ? '—' : (articleCount() | number) }}</p>
+    <p class="mt-2 truncate text-xs text-ink-400">
+      @if (latestArticle()) {
+        آخر مقال: {{ latestArticle() }}
+      } @else {
+        لا توجد مقالات بعد
+      }
+    </p>
+  </div>
+
+  <div class="p-5">
+    <p class="flex items-center gap-2 text-xs font-bold text-ink-400">
+      الشكاوى بانتظار المراجعة
+      @if (pendingCount() > 0) {
+        <span class="h-1.5 w-1.5 rounded-full bg-signal"></span>
+      }
+    </p>
+    <p class="mt-2 font-display text-3xl font-black tabular-nums" [class.text-signal]="pendingCount() > 0" [class.text-paper]="pendingCount() === 0">{{ loading() ? '—' : (pendingCount() | number) }}</p>
+    <p class="mt-2 truncate text-xs text-ink-400">{{ doneCount() }} مكتملة من أصل {{ totalComplaints() }}</p>
+  </div>
+</section>
+
+<!-- ============ Chart + latest videos ============ -->
+<div class="mt-6 grid gap-6 lg:grid-cols-[1.7fr_1fr]">
+
+  <!-- Complaints per week -->
+  <section class="border border-ink-700 bg-ink-800/50">
+    <div class="flex items-baseline justify-between gap-4 border-b border-ink-700 px-5 py-4">
+      <h2 class="font-display text-base font-bold text-paper">الشكاوى الواردة أسبوعيًا</h2>
+      <p class="text-xs text-ink-400">آخر 8 أسابيع</p>
+    </div>
+
+    <div class="grid gap-6 p-5 md:grid-cols-[11rem_1fr]">
+      <!-- summary -->
+      <div>
+        <p class="text-xs font-bold text-ink-400">هذا الأسبوع</p>
+        <p class="mt-2 font-display text-4xl font-black tabular-nums text-paper">{{ thisWeek() }}</p>
+        <p class="mt-2 text-xs text-ink-400">
+          @if (delta() === 0) {
+            نفس الأسبوع الماضي
+          } @else {
+            <span dir="ltr" class="font-bold" [class.text-signal]="delta() > 0" [class.text-paper]="delta() < 0">{{ delta() > 0 ? '+' : '' }}{{ delta() }}</span>
+            عن الأسبوع الماضي
+          }
+        </p>
+        <p class="mt-6 text-xs text-ink-400">المجموع في 8 أسابيع</p>
+        <p class="mt-1 font-display text-lg font-bold tabular-nums text-paper">{{ eightWeekTotal() }}</p>
+      </div>
+
+      <!-- bars -->
+      <div>
+        <div class="flex h-48 items-end gap-2 sm:gap-3">
+          @for (w of weeks(); track $index; let last = $last) {
+            <div class="flex h-full flex-1 flex-col justify-end" [attr.title]="w.count + ' شكوى — أسبوع يبدأ ' + w.label">
+              <span class="mb-1.5 text-center text-xs font-bold tabular-nums" [class.text-paper]="last" [class.text-ink-400]="!last">{{ w.count }}</span>
+              <div
+                class="w-full transition-[height] duration-500"
+                [style.height.%]="w.height"
+                [class]="last
+                  ? 'bg-signal'
+                  : 'border border-ink-700 bg-ink-800 bg-[repeating-linear-gradient(135deg,rgb(255_255_255/0.07)_0_3px,transparent_3px_7px)]'"
+              ></div>
+            </div>
+          }
+        </div>
+        <div class="mt-2 flex gap-2 border-t border-ink-700 pt-2 sm:gap-3">
+          @for (w of weeks(); track $index) {
+            <span class="flex-1 text-center text-[10px] tabular-nums text-ink-400" dir="ltr">{{ w.label }}</span>
+          }
+        </div>
+        <p class="mt-3 text-xs text-ink-400">كل عمود يمثل 7 أيام، والتاريخ تحته هو بداية الفترة.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Latest videos -->
+  <section class="border border-ink-700 bg-ink-800/50">
+    <div class="flex items-baseline justify-between gap-4 border-b border-ink-700 px-5 py-4">
+      <h2 class="font-display text-base font-bold text-paper">آخر الفيديوات</h2>
+      <a routerLink="/dashboard/videos" class="text-xs font-bold text-ink-400 transition-colors hover:text-signal">عرض الكل</a>
+    </div>
+
+    @if (loading()) {
+      <div class="divide-y divide-ink-700">
+        @for (i of [1, 2, 3, 4]; track i) {
+          <div class="flex animate-pulse items-center gap-3 px-5 py-3">
+            <div class="h-12 w-20 shrink-0 bg-ink-700"></div>
+            <div class="flex-1 space-y-2"><div class="h-3 bg-ink-700"></div><div class="h-3 w-1/2 bg-ink-700"></div></div>
+          </div>
+        }
+      </div>
+    } @else if (recentVideos().length === 0) {
+      <p class="p-5 text-sm leading-7 text-ink-400">لا توجد فيديوات بعد. أضف أول فيديو من صفحة الفيديوات.</p>
+    } @else {
+      <div class="divide-y divide-ink-700">
+        @for (v of recentVideos(); track v.id) {
+          <a routerLink="/dashboard/videos" class="group flex items-center gap-3 px-5 py-3 transition-colors hover:bg-ink-800">
+            <img [src]="'https://i.ytimg.com/vi/' + v.youtube_id + '/mqdefault.jpg'" alt="" loading="lazy" class="h-12 w-20 shrink-0 border border-ink-700 bg-ink-700 object-cover grayscale transition duration-300 group-hover:grayscale-0" />
+            <div class="min-w-0">
+              <p class="line-clamp-2 text-sm font-bold leading-6 text-paper transition-colors group-hover:text-signal">{{ v.title }}</p>
+              <p class="mt-0.5 text-[11px] text-ink-400">{{ ago(v.published_at) }}</p>
+            </div>
+          </a>
+        }
+      </div>
+    }
+  </section>
+</div>
+
+<!-- ============ Latest complaints + shortcuts ============ -->
+<div class="mt-6 grid gap-6 lg:grid-cols-[1.7fr_1fr]">
+
+  <section class="border border-ink-700 bg-ink-800/50">
+    <div class="flex items-baseline justify-between gap-4 border-b border-ink-700 px-5 py-4">
+      <h2 class="font-display text-base font-bold text-paper">آخر الشكاوى</h2>
+      <a routerLink="/dashboard/complaints" class="text-xs font-bold text-ink-400 transition-colors hover:text-signal">عرض الكل</a>
+    </div>
+
+    @if (loading()) {
+      <div class="divide-y divide-ink-700">
+        @for (i of [1, 2, 3]; track i) {
+          <div class="flex animate-pulse items-center gap-3 px-5 py-4">
+            <div class="h-2 w-2 bg-ink-700"></div>
+            <div class="flex-1 space-y-2"><div class="h-3 w-2/3 bg-ink-700"></div><div class="h-3 w-1/4 bg-ink-700"></div></div>
+          </div>
+        }
+      </div>
+    } @else if (recentComplaints().length === 0) {
+      <p class="p-5 text-sm leading-7 text-ink-400">لم تصل أي شكوى بعد. عندما يرسل زائر شكوى من نافذة «تواصل معنا» ستظهر هنا.</p>
+    } @else {
+      <div class="divide-y divide-ink-700">
+        @for (c of recentComplaints(); track c.id) {
+          <a routerLink="/dashboard/complaints" class="flex items-center gap-3 px-5 py-3.5 transition-colors hover:bg-ink-800">
+            <span class="h-2 w-2 shrink-0" [class.bg-signal]="c.status === 'pending'" [class.bg-ink-600]="c.status === 'done'"></span>
+            <div class="min-w-0 flex-1">
+              <p class="truncate text-sm font-bold" [class.text-paper]="c.status === 'pending'" [class.text-ink-400]="c.status === 'done'">{{ c.subject }}</p>
+              <p class="mt-0.5 truncate text-xs text-ink-400">{{ c.name }}</p>
+            </div>
+            <span class="shrink-0 text-[11px] text-ink-400">{{ ago(c.created_at) }}</span>
+          </a>
+        }
+      </div>
+    }
+  </section>
+
+  <section class="border border-ink-700 bg-ink-800/50">
+    <div class="border-b border-ink-700 px-5 py-4">
+      <h2 class="font-display text-base font-bold text-paper">اختصارات</h2>
+    </div>
+    <div class="divide-y divide-ink-700">
+      <a routerLink="/dashboard/videos" class="group flex items-center justify-between gap-3 px-5 py-3.5 transition-colors hover:bg-ink-800">
+        <div>
+          <p class="text-sm font-bold text-paper">إدارة الفيديوات</p>
+          <p class="mt-0.5 text-xs text-ink-400">الهيرو، الأكثر مشاهدة، إضافة وتعديل</p>
+        </div>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="shrink-0 text-ink-600 transition-all group-hover:-translate-x-1 group-hover:text-signal"><path d="M19 12H5M12 19l-7-7 7-7" /></svg>
+      </a>
+      <a routerLink="/dashboard/articles" class="group flex items-center justify-between gap-3 px-5 py-3.5 transition-colors hover:bg-ink-800">
+        <div>
+          <p class="text-sm font-bold text-paper">إدارة المقالات</p>
+          <p class="mt-0.5 text-xs text-ink-400">كتابة مقال جديد أو تعديل مقال</p>
+        </div>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="shrink-0 text-ink-600 transition-all group-hover:-translate-x-1 group-hover:text-signal"><path d="M19 12H5M12 19l-7-7 7-7" /></svg>
+      </a>
+      <a routerLink="/dashboard/settings" class="group flex items-center justify-between gap-3 px-5 py-3.5 transition-colors hover:bg-ink-800">
+        <div>
+          <p class="text-sm font-bold text-paper">معلومات الموقع</p>
+          <p class="mt-0.5 text-xs text-ink-400">نص «من نحن» وروابط التواصل</p>
+        </div>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="shrink-0 text-ink-600 transition-all group-hover:-translate-x-1 group-hover:text-signal"><path d="M19 12H5M12 19l-7-7 7-7" /></svg>
+      </a>
+      <a routerLink="/" class="group flex items-center justify-between gap-3 px-5 py-3.5 transition-colors hover:bg-ink-800">
+        <div>
+          <p class="text-sm font-bold text-paper">معاينة الموقع</p>
+          <p class="mt-0.5 text-xs text-ink-400">شاهد الموقع كما يراه الزوار</p>
+        </div>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="shrink-0 text-ink-600 transition-colors group-hover:text-signal"><path d="M7 17 17 7M8 7h9v9" /></svg>
+      </a>
+    </div>
+  </section>
+</div>

@@ -1,0 +1,14 @@
+@if (modal.openId()) {
+  <div class="fixed inset-0 z-[70] grid place-items-center bg-ink/90 p-4 backdrop-blur-sm" (click)="modal.close()">
+    <div class="w-full max-w-3xl" (click)="$event.stopPropagation()">
+      <div class="mb-3 flex justify-end">
+        <button type="button" (click)="modal.close()" class="grid h-10 w-10 place-items-center rounded-full bg-ink-800 text-paper transition-colors hover:bg-signal" aria-label="إغلاق">
+          ✕
+        </button>
+      </div>
+      <div class="aspect-video overflow-hidden border border-ink-700 bg-ink-800">
+        <iframe class="h-full w-full" [src]="embedUrl()" allow="autoplay; encrypted-media" allowfullscreen frameborder="0"></iframe>
+      </div>
+    </div>
+  </div>
+}

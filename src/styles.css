@@ -1,1 +1,60 @@
-/* You can add global styles to this file, and also import other style files */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+ body {
+  font-family: 'Almarai', sans-serif;
+  @apply bg-black text-white;
+}
+  h1, h2, h3, h4, .font-display { font-family: 'Cairo', sans-serif; }
+  html {
+    direction: rtl;
+
+    .section-title {
+    @apply relative flex items-center gap-3;
+    }
+    .section-title::before {
+      content: '';
+      @apply block h-6 w-1.5 bg-signal;
+    }
+  }
+}
+@layer components {
+  .bento-card {
+  @apply border border-line bg-charcoal;
+}
+.bento-heading {
+  @apply font-display font-black uppercase tracking-tight text-white;
+}
+
+.scrim-red-black {
+  background: linear-gradient(
+    to top,
+    theme('colors.ink.900') 0%,
+    theme('colors.ink.900') 35%,
+    transparent 75%
+  );
+}
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+  .reveal-visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+
+
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}

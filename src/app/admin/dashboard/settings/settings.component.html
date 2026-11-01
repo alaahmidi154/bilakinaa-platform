@@ -1,0 +1,85 @@
+<h1 class="font-display text-2xl font-black text-paper">الاعدادات</h1>
+
+<div class="mt-6 grid gap-6 lg:grid-cols-[1fr_1.4fr]">
+
+  <!-- ============ ACCOUNT ============ -->
+  <div class="space-y-6">
+    <section class="border border-ink-700 bg-ink-800/50 p-6">
+      <h2 class="font-display text-base font-bold text-paper">الحساب</h2>
+      <p class="mt-1 truncate text-xs text-ink-400" dir="ltr">{{ userEmail() }}</p>
+
+      <div class="mt-5 space-y-3">
+        <label class="block">
+          <span class="text-xs font-bold text-ink-400">كلمة المرور الجديدة</span>
+          <input [ngModel]="newPassword()" (ngModelChange)="newPassword.set($event)" type="password" dir="ltr" class="mt-1.5 w-full border border-ink-700 bg-ink px-3 py-2.5 text-sm text-paper outline-none focus:border-signal" />
+        </label>
+
+        @if (newPassword()) {
+          <div class="flex items-center gap-2">
+            <div class="flex flex-1 gap-1">
+              @for (i of [0,1,2,3]; track i) {
+                <div class="h-1 flex-1" [class.bg-signal]="i < passwordStrength()" [class.bg-ink-700]="i >= passwordStrength()"></div>
+              }
+            </div>
+            <span class="shrink-0 text-[11px] text-ink-400">{{ strengthLabel() }}</span>
+          </div>
+        }
+
+        <label class="block">
+          <span class="text-xs font-bold text-ink-400">تأكيد كلمة المرور</span>
+          <input [ngModel]="confirmPassword()" (ngModelChange)="confirmPassword.set($event)" type="password" dir="ltr" class="mt-1.5 w-full border border-ink-700 bg-ink px-3 py-2.5 text-sm text-paper outline-none focus:border-signal" />
+        </label>
+      </div>
+
+      <button type="button" (click)="changePassword()" [disabled]="savingPassword()" class="mt-5 w-full bg-signal py-2.5 font-display text-sm font-bold text-white transition-all hover:bg-signal-600 active:scale-95 disabled:opacity-50">
+        {{ savingPassword() ? '...' : 'تحديث كلمة المرور' }}
+      </button>
+    </section>
+
+    <section class="border border-ink-700 bg-ink-800/50 p-6">
+      <h2 class="font-display text-base font-bold text-paper">الجلسات</h2>
+      <p class="mt-2 text-xs leading-6 text-ink-400">إذا كنت تظن أن أحدًا آخر يملك كلمة مرورك، يمكنك تسجيل الخروج من جميع الأجهزة دفعة واحدة.</p>
+      <button type="button" (click)="logoutEverywhere()" class="mt-4 w-full border border-ink-700 py-2.5 text-sm font-bold text-paper transition-colors hover:border-signal hover:text-signal">
+        تسجيل الخروج من كل الأجهزة
+      </button>
+    </section>
+  </div>
+
+  <!-- ============ ACTIVITY LOG ============ -->
+  <section class="border border-ink-700 bg-ink-800/50">
+    <div class="border-b border-ink-700 px-6 py-4">
+      <h2 class="font-display text-base font-bold text-paper">سجل النشاط</h2>
+      <p class="mt-1 text-xs text-ink-400">آخر الإجراءات التي تمّت في لوحة التحكم</p>
+    </div>
+
+    @if (loadingLog()) {
+      <div class="divide-y divide-ink-700">
+        @for (i of [1,2,3,4]; track i) {
+          <div class="flex animate-pulse items-center gap-3 px-6 py-3.5">
+            <div class="h-2 w-2 shrink-0 bg-ink-700"></div>
+            <div class="h-3 flex-1 bg-ink-700"></div>
+          </div>
+        }
+      </div>
+    } @else if (logError()) {
+      <div class="p-6 text-xs leading-6 text-ink-400">{{ logError() }}</div>
+    } @else if (log().length === 0) {
+      <p class="p-6 text-sm leading-7 text-ink-400">لا يوجد نشاط مسجّل بعد. ستظهر هنا الإجراءات مثل إضافة فيديو أو تعديل مقال.</p>
+    } @else {
+      <div class="max-h-[32rem] divide-y divide-ink-700 overflow-y-auto">
+        @for (item of log(); track item.id) {
+          <div class="flex items-start gap-3 px-6 py-3.5">
+            <span class="mt-1.5 h-1.5 w-1.5 shrink-0 bg-signal"></span>
+            <div class="min-w-0 flex-1">
+              <p class="text-sm text-paper">
+                <span class="font-bold">{{ actionLabel(item.action) }}</span>
+                @if (item.detail) { <span class="text-ink-400"> — {{ item.detail }}</span> }
+              </p>
+              <p class="mt-0.5 truncate text-[11px] text-ink-500" dir="ltr">{{ item.actor_email }} · {{ ago(item.created_at) }}</p>
+            </div>
+          </div>
+        }
+      </div>
+    }
+  </section>
+</div>

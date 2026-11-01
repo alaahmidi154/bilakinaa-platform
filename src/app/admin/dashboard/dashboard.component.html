@@ -1,0 +1,113 @@
+<div class="min-h-screen bg-ink-900 bg-[radial-gradient(48rem_26rem_at_100%_0%,rgb(196_59_59/0.16),transparent_65%),radial-gradient(rgb(255_255_255/0.07)_1px,transparent_1px)] bg-[length:auto,24px_24px] bg-fixed text-paper">
+  <div class="flex min-h-screen flex-col md:flex-row">
+
+    <!-- ============ SIDEBAR ============ -->
+    <aside class="flex flex-col md:sticky md:top-0 md:h-screen md:w-64 md:shrink-0 md:border-e md:border-ink-700">
+
+      <!-- Brand -->
+      <div class="flex items-center justify-between border-b border-ink-700 px-5 py-4 md:block md:px-6 md:py-6">
+        <div>
+          <img src="bila kinaa logo.png" alt="بلا قناع" class="h-8 w-auto md:h-10" />
+          <p class="mt-3 hidden text-[10px] uppercase tracking-[0.25em] text-ink-400 md:block">Editorial desk</p>
+        </div>
+        <!-- mobile-only logout (the desktop one lives at the bottom of the sidebar) -->
+        <button type="button" (click)="logout()" class="border border-ink-700 px-3 py-1.5 text-xs font-bold text-paper transition-colors hover:border-signal hover:text-signal md:hidden">
+          تسجيل الخروج
+        </button>
+      </div>
+
+      <!-- Nav -->
+      <nav class="flex gap-1 overflow-x-auto px-3 py-3 md:flex-1 md:flex-col md:overflow-visible md:py-5">
+        <p class="hidden px-3 pb-2 text-[10px] uppercase tracking-[0.25em] text-ink-600 md:block">Navigate</p>
+
+        @for (link of links; track link.path; let i = $index) {
+          <a
+            [routerLink]="link.path"
+            routerLinkActive="bg-ink-800 text-paper"
+            #rla="routerLinkActive"
+            [routerLinkActiveOptions]="{ exact: link.path === '/dashboard' }"
+            class="relative flex shrink-0 items-center gap-3 whitespace-nowrap px-3 py-2.5 text-sm font-bold text-ink-400 transition-colors hover:text-paper"
+          >
+            <!-- red edge marker (desktop) -->
+            <span
+              class="absolute inset-y-1.5 start-0 hidden w-0.5 origin-center scale-y-0 bg-signal transition-transform duration-300 md:block"
+              [class.scale-y-100]="rla.isActive"
+            ></span>
+
+            <span class="text-[10px] tabular-nums" [class.text-signal]="rla.isActive" [class.text-ink-600]="!rla.isActive">0{{ i + 1 }}</span>
+            <span>{{ link.label }}</span>
+
+            @if (link.key === 'complaints' && pending() > 0) {
+              <span class="ms-auto grid min-w-5 place-items-center bg-signal px-1.5 text-[11px] font-bold leading-5 text-white tabular-nums">{{ pending() }}</span>
+            }
+          </a>
+        }
+      </nav>
+
+      <!-- User block (desktop) -->
+      <div class="hidden border-t border-ink-700 p-4 md:block">
+        <a routerLink="/" class="mb-4 flex items-center justify-between border border-ink-700 px-3 py-2 text-xs font-bold text-ink-400 transition-colors hover:border-signal hover:text-signal">
+          <span>عرض الموقع</span>
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7M8 7h9v9" /></svg>
+        </a>
+
+        <div class="flex items-center gap-3">
+          <div class="grid h-9 w-9 shrink-0 place-items-center border border-ink-600 bg-ink-800 font-display text-sm font-black text-paper">{{ userInitial() }}</div>
+          <div class="min-w-0 flex-1">
+            <p class="text-xs font-bold text-paper">مسؤول</p>
+            <p class="truncate text-[11px] text-ink-400" dir="ltr">{{ userEmail() }}</p>
+          </div>
+          <button type="button" (click)="logout()" title="تسجيل الخروج" class="p-2 text-ink-400 transition-colors hover:text-signal">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="rtl:-scale-x-100"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" /></svg>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ============ MAIN ============ -->
+    <div class="min-w-0 flex-1">
+      <header class="sticky top-0 z-20 flex items-center justify-between gap-4 border-b border-ink-700 bg-ink-900/80 px-5 py-4 backdrop-blur md:px-8">
+        <div class="flex min-w-0 items-center gap-2 text-sm">
+          <span class="text-ink-400">غرفة التحرير</span>
+          <span class="text-ink-600">/</span>
+          <span class="truncate font-display font-bold text-paper">{{ currentLabel() }}</span>
+        </div>
+
+        <div class="flex items-center gap-3">
+          @if (pending() > 0) {
+            <a routerLink="/dashboard/complaints" class="hidden items-center gap-2 border border-signal/40 bg-signal/10 px-3 py-1.5 text-xs font-bold text-signal transition-colors hover:bg-signal/20 sm:flex">
+              <span class="relative flex h-2 w-2">
+                <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-signal opacity-60"></span>
+                <span class="relative inline-flex h-2 w-2 rounded-full bg-signal"></span>
+              </span>
+              {{ pending() }} قيد المراجعة
+            </a>
+          }
+          <span class="hidden text-xs text-ink-400 md:block">{{ today }}</span>
+        </div>
+      </header>
+
+      <main class="mx-auto w-full max-w-6xl p-5 md:p-8">
+        <router-outlet />
+      </main>
+    </div>
+
+  </div>
+
+  <!-- ============ TOASTS ============ -->
+  <div class="pointer-events-none fixed bottom-4 end-4 z-[60] flex w-[min(24rem,calc(100vw-2rem))] flex-col gap-2">
+    @for (t of toast.toasts(); track t.id) {
+      <div
+        role="status"
+        class="pointer-events-auto flex items-start gap-3 border border-ink-700 border-s-2 bg-ink-800 px-4 py-3 text-sm leading-6 text-paper"
+        [class.border-s-signal]="t.type === 'error'"
+        [class.border-s-paper]="t.type === 'success'"
+      >
+        <p class="flex-1">{{ t.text }}</p>
+        <button type="button" (click)="toast.dismiss(t.id)" class="shrink-0 text-ink-400 transition-colors hover:text-paper" aria-label="إغلاق">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12" /></svg>
+        </button>
+      </div>
+    }
+  </div>
+</div>

@@ -30,13 +30,8 @@
               "src/styles.css"
             ],
             "scripts": [],
-            "server": "src/main.server.ts",
-            "outputMode": "server",
             "security": {
               "allowedHosts": []
-            },
-            "ssr": {
-              "entry": "src/server.ts"
             }
           },
           "configurations": {
@@ -100,5 +95,8 @@
         }
       }
     }
+  },
+  "cli": {
+    "analytics": "dbf03b79-fb80-4034-816b-a8e095ec5515"
   }
 }

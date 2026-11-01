@@ -1,0 +1,101 @@
+<div class="fixed bottom-5 left-5 z-50">
+  @if (chat.open()) {
+    <div class="mb-3 flex h-[500px] w-80 max-w-[88vw] flex-col border border-ink-700 bg-ink-800">
+      <div class="flex items-center justify-between border-b border-ink-700 px-4 py-3">
+        <p class="font-display text-sm font-bold text-paper">مساعد بلا قناع</p>
+        <button type="button" (click)="chat.close()" class="grid h-7 w-7 place-items-center text-ink-400 transition-colors hover:text-signal" aria-label="إغلاق">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12" /></svg>
+        </button>
+      </div>
+
+      <div class="flex-1 space-y-3 overflow-y-auto p-4">
+        @if (submitted()) {
+          <div class="border border-ink-700 bg-ink px-4 py-6 text-center">
+            <p class="text-2xl text-signal">✓</p>
+            <p class="mt-2 font-display text-sm font-bold text-paper">تم إرسال رسالتك بنجاح</p>
+            <p class="mt-1 text-xs text-ink-400">سنعاود التواصل معك قريبًا.</p>
+            <button type="button" (click)="restart()" class="mt-4 border border-signal px-4 py-1.5 text-xs font-display font-bold text-signal transition-all hover:bg-signal hover:text-paper active:scale-95">
+              رسالة أخرى
+            </button>
+          </div>
+        } @else {
+          @for (turn of history(); track turn.index) {
+            <div class="flex justify-start">
+              <div class="max-w-[85%] border border-ink-700 bg-ink px-3 py-2 text-xs text-paper">{{ turn.question }}</div>
+            </div>
+            <div class="flex justify-end">
+              <button
+                type="button"
+                (click)="editStep(turn.index)"
+                class="group flex max-w-[85%] items-center gap-1.5 bg-signal px-3 py-2 text-right text-xs text-paper transition-opacity hover:opacity-90"
+                title="اضغط للتعديل"
+              >
+                <span class="opacity-0 transition-opacity group-hover:opacity-70">✎</span>
+                {{ turn.answer }}
+              </button>
+            </div>
+          }
+          <div class="flex justify-start">
+            <div class="max-w-[85%] border border-ink-700 bg-ink px-3 py-2 text-xs text-paper">{{ currentStep().question }}</div>
+          </div>
+          @if (fieldError(); as msg) { <p class="text-center text-xs leading-5 text-signal">{{ msg }}</p> }
+          @if (errorMsg(); as msg) { <p class="text-center text-xs text-signal">{{ msg }}</p> }
+        }
+      </div>
+
+      @if (!submitted()) {
+        <div class="border-t border-ink-700 p-3">
+          <div class="flex items-center gap-2">
+            @if (currentStepIndex() > 0) {
+              <button type="button" (click)="back()" class="shrink-0 grid h-9 w-9 place-items-center border border-ink-700 text-ink-400 transition-colors hover:border-signal hover:text-signal" aria-label="رجوع">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6" /></svg>
+              </button>
+            }
+
+            @if (currentStep().type === 'textarea') {
+              <textarea [ngModel]="draft()" (ngModelChange)="onDraftChange($event)" [placeholder]="currentStep().placeholder" rows="2" class="w-full resize-none border bg-ink px-3 py-2 text-xs text-paper outline-none transition-colors" [class.border-signal]="fieldError()" [class.border-ink-700]="!fieldError()" [class.focus:border-signal]="!fieldError()"></textarea>
+            } @else {
+              <input [ngModel]="draft()" (ngModelChange)="onDraftChange($event)" [type]="currentStep().type" [placeholder]="currentStep().placeholder" (keyup.enter)="next()" class="w-full border bg-ink px-3 py-2 text-xs text-paper outline-none transition-colors" [class.border-signal]="fieldError()" [class.border-ink-700]="!fieldError()" [class.focus:border-signal]="!fieldError()" />
+            }
+
+            @if (isLastStep()) {
+              <input #fileInput type="file" class="hidden" (change)="onFileSelected($event)" accept="image/*,.pdf,.doc,.docx" />
+              <button type="button" (click)="fileInput.click()" class="shrink-0 grid h-9 w-9 place-items-center border border-ink-700 text-ink-400 transition-colors hover:border-signal hover:text-signal" aria-label="إرفاق ملف">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.44 11.05l-9.19 9.19a5 5 0 01-7.07-7.07l9.19-9.19a3.5 3.5 0 015 5l-9.2 9.19a1.5 1.5 0 01-2.12-2.12l8.49-8.48" /></svg>
+              </button>
+            }
+
+            <button type="button" (click)="next()" [disabled]="submitting()" class="shrink-0 grid h-9 w-9 place-items-center bg-signal text-paper transition-all hover:bg-signal-600 active:scale-90 disabled:opacity-50">
+              @if (submitting()) {
+                <span class="text-xs">⋯</span>
+              } @else {
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M3 11l18-8-8 18-2-8-8-2z" /></svg>
+              }
+            </button>
+          </div>
+
+          @if (attachedFile(); as file) {
+            <div class="mt-2 flex items-center gap-2 border border-ink-700 bg-ink px-3 py-1.5">
+              <span class="text-xs">📎</span>
+              <span class="flex-1 truncate text-xs text-ink-400">{{ file.name }}</span>
+              <button type="button" (click)="removeFile()" class="text-xs text-ink-400 hover:text-signal" aria-label="إزالة الملف">✕</button>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  }
+
+  <button
+  type="button"
+  (click)="chat.toggle()"
+  class="grid h-14 w-14 place-items-center text-signal drop-shadow-lg transition-transform duration-200 hover:scale-105 active:scale-95"
+  aria-label="فتح المساعد"
+>
+  <svg width="42" height="42" viewBox="0 0 24 24" fill="currentColor">
+  <path d="M12 2C6.48 2 2 5.94 2 10.8c0 2.76 1.44 5.23 3.7 6.86-.1.98-.5 2.28-1.42 3.65a.5.5 0 0 0 .58.76c2.02-.68 3.6-1.6 4.6-2.3.83.19 1.7.29 2.54.29 5.52 0 10-3.94 10-8.8S17.52 2 12 2Z" />
+  <rect x="7" y="8.6" width="10" height="1.6" rx="0.8" fill="white" />
+  <rect x="7" y="12.2" width="7" height="1.6" rx="0.8" fill="white" />
+</svg>
+</button>
+</div>
