@@ -16,14 +16,14 @@
 
 ---
 
-## 📸 Preview
+##  Preview
 
 <p align="center">
   <img src="docs/screenshots/chat-assistant.jpg" width="100%" alt="Home hero with the complaint assistant open"/>
   <br/><sub>Home page hero slider, with the confidential complaint assistant open</sub>
 </p>
 
-### 🌐 Public website
+###  Public website
 
 <table>
   <tr>
@@ -43,7 +43,7 @@
   </tr>
 </table>
 
-### 🔐 Admin dashboard
+###  Admin dashboard
 
 <p align="center">
   <img src="docs/screenshots/dashboard-overview.jpg" width="100%" alt="Dashboard overview"/>
@@ -77,9 +77,9 @@
   </tr>
 </table>
 
-## ✨ Features
+##  Features
 
-### 🌐 Public website (Arabic, right-to-left)
+###  Public website (Arabic, right-to-left)
 - **Hero video slider** with autoplay and in-page YouTube playback; the admin chooses the slides
 - **Latest videos, articles, most viewed and key figures** on the home page
 - **Media library** with *Videos* and *Articles* tabs, debounced search, newest/oldest sort and "load more" pagination
@@ -88,7 +88,7 @@
 - **Confidential complaint assistant:** a step-by-step chat widget (name → e-mail → subject → details) with input validation and an optional file attachment
 - **Scroll-reveal animations** and a fully responsive layout
 
-### 🔐 Admin dashboard (protected by an auth guard)
+###  Admin dashboard (protected by an auth guard)
 - **Overview:** complaint stats (pending vs. done), recent videos and the latest article
 - **Videos:** search, filters and sort; feature a video or place it in the hero slider; **one-click YouTube channel sync**
 - **Articles:** create and edit with category, cover image and word count; choose which ones appear on the home page; filters and pagination
@@ -96,12 +96,12 @@
 - **Settings:** change password, log out of every device, and an **activity log** of admin actions
 - **Password reset** by e-mail
 
-### ⚙️ Backend (Supabase)
+###  Backend (Supabase)
 - PostgreSQL tables: `videos`, `articles`, `complaints`, `faqs`, `site_settings`, `admin_activity_log`
 - Supabase Auth for the admin account and Storage for article covers (public) and complaint attachments (private, opened with time-limited signed links)
 - **`youtube-sync` Edge Function (Deno):** reads the channel's public RSS feed on the server side, with no YouTube API key, and adds only new videos to the database
 
-## 🏗️ Tech stack
+##  Tech stack
 
 | Layer | Technology |
 |---|---|
@@ -110,7 +110,7 @@
 | Rendering | Angular SSR with client hydration (Express server) |
 | Backend | Supabase: PostgreSQL, Auth, Storage, Edge Functions (Deno) |
 
-## 🗂️ Project structure
+##  Project structure
 
 ```
 src/app/
@@ -128,7 +128,7 @@ src/app/
 supabase/functions/youtube-sync/   # Edge Function
 ```
 
-## 🚀 Run locally
+##  Run locally
 
 ```bash
 git clone https://github.com/alaahmidi154/bilakinaa-platform.git
@@ -154,7 +154,7 @@ supabase functions deploy youtube-sync
 
 > `environment.ts` is git-ignored, so real keys are never committed.
 
-## 🎯 What I practised
+##  What I practised
 
 - Building a complete content platform: a public site plus a CMS-style admin dashboard
 - Modern Angular: standalone components, signals, lazy loading, guards and SSR
@@ -162,6 +162,6 @@ supabase functions deploy youtube-sync
 - Supabase Auth, Storage and serverless Edge Functions
 - UX details: debounced search, pagination, toasts, confirmation dialogs and form validation
 
-## 👩‍💻 Author
+##  Author
 
 **Alaa Hmidi** · [GitHub](https://github.com/alaahmidi154) · [LinkedIn](https://www.linkedin.com/in/alaa-hmidi/)
